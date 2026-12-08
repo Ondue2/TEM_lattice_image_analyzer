@@ -15,5 +15,31 @@ Required packages: `numpy` `scipy` `matplotlib` `scikit-image` `tensorflow` `ipy
 To fit atomic intensities, this code uses double-Gaussian model, consitutiting one isotropic Gaussian function and the other anisotropic Gaussian function.
 
 $$
-I_{atom} = A_{iso}exp(\frac{-(x-x_0)^2+-(y-y_0)^2}{2sigma_{iso}^2}) + A_{aiso}exp(\frac{-(x^'-x_0^')^2}{2sigma_x^2}+\frac{-(y^'-y_0^')^2}{2sigma_y^2}).
+I_{\mathrm{atom}} =
+A_{\mathrm{iso}}\exp\left(
+-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma_{\mathrm{iso}}^2}
+\right)
++
+A_{\mathrm{aiso}}\exp\left(
+-\frac{(x'-x_0')^2}{2\sigma_x^2}
+-\frac{(y'-y_0')^2}{2\sigma_y^2}
+\right)
+$$
+
+where
+
+$$
+\begin{pmatrix}
+x' \\
+y'
+\end{pmatrix}
+=
+\begin{pmatrix}
+\cos\theta & \sin\theta \\
+-\sin\theta & \cos\theta
+\end{pmatrix}
+\begin{pmatrix}
+x \\
+y
+\end{pmatrix}
 $$
