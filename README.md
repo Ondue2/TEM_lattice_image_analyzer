@@ -16,3 +16,4 @@ To fit atomic intensities, this code uses double-Gaussian model, consitutiting o
 
 $$
 I_{atom} = A_{iso}exp(\frac{-(x-x_0)^2+-(y-y_0)^2}{2sigma_{iso}^2}) + A_{aiso}exp(\frac{-(x^'-x_0^')^2}{2sigma_x^2}+\frac{-(y^'-y_0^')^2}{2sigma_y^2}).
+$$
