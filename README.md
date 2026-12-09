@@ -218,9 +218,9 @@ As in **Cell9: Correct atomic positions with peak finder-cp**, you will input pa
 
 Tightly crop the TEM image based on the atomic positions. 
 
-### Cell16: Preset for free atom optimization-cp
+### Cell16: Free atom optimization
 
-As in **Cell11: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell11: Unit cell optimization**.
+As in **Cell11: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell11: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell11: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
 
 
 ## Acknowlege
