@@ -73,6 +73,23 @@ For tutorial, there is a TEM image of Fe<sub>3</sub>GaTe<sub>2</sub> in `Example
 `sample`: The name of sample. A directory with name `sample` will be created and all results from this notebook will be saved there. <br>
 `file_name`: A directory of target TEM image. <br>
 
+### Cell2: Clip intensity-cp
+
+<img width="1242" height="683" alt="image" src="https://github.com/user-attachments/assets/483f486a-b98f-467a-b130-f98716711559" />
+
+In this cell, you can clip the intensity of image. You can set the lowest and highest intensities interactively by using the slide, which will be displayed as the left and right red lines on the intensity hystogram (the left panel), respectively. The intensity of the image will be normalized to have 0 as a minimum value and 10 as a maximum value within the selected intensity range. Hit the `Update image` button and the image with normalized intensity will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+
+### Cell3: Align image manually-cp
+
+<img width="1165" height="649" alt="image" src="https://github.com/user-attachments/assets/dfae432b-d158-4b9a-aa1d-23f986e1b619" />
+
+In this cell, you can rotate the image to align it using `Angle` slide. There is an adjustable horizontal line (using `H-line` slide) as a reference line to compare. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+
+### Cell4: Crop image-cp
+
+<img width="1202" height="632" alt="image" src="https://github.com/user-attachments/assets/ccf4b6fb-d0b7-489e-9012-374cd6b02c37" />
+
+In this cell, you can crop the image using the slides. Hit the `Update image` button and the cropped image will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
 
 ## Acknowlege
 
