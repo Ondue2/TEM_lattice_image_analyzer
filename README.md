@@ -57,6 +57,13 @@ The isotropic Gaussian function stands for fitting a peak profile of an atom and
 
 ## Workflow
 
+The workflow of this code is following.
+
+(1) Preprocessing TEM image with interactive widgets (intensity modulation, rotation, clip)
+(2) Optimizing lattice constants and define unitcell window
+(3) Optimizing atomic positions and intensities in the unitcell
+(4) Optimizing atomic positions and intensities in the image
+
 
 
 
