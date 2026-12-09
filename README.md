@@ -81,13 +81,13 @@ In this cell, you can clip the intensity of image. You can set the lowest and hi
 
 ### Cell3: Align image manually-cp
 
-<img width="1165" height="649" alt="image" src="https://github.com/user-attachments/assets/dfae432b-d158-4b9a-aa1d-23f986e1b619" />
+<img width="1239" height="589" alt="image" src="https://github.com/user-attachments/assets/49b8eb29-899f-4c2c-a842-d30f05f3d503" />
 
 In this cell, you can rotate the image to align it using `Angle` slide. There is an adjustable horizontal line (using `H-line` slide) as a reference line to compare. Hit the `Save image` button to save the image so that the image can be used in the following cells.
 
 ### Cell4: Crop image-cp
 
-<img width="1202" height="632" alt="image" src="https://github.com/user-attachments/assets/ccf4b6fb-d0b7-489e-9012-374cd6b02c37" />
+<img width="1228" height="631" alt="image" src="https://github.com/user-attachments/assets/5f22b211-1c12-4613-9ab7-11c35eaea886" />
 
 In this cell, you can crop the image using the slides. Hit the `Update image` button and the cropped image will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
 
