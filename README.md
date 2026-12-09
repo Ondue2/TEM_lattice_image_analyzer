@@ -119,8 +119,30 @@ The left, middle, and right panels show how the lateral size of the grid cell, t
 
 Optimize the lateral and vertical sizes of the grid cell and "sliding". It prints out the optimal values of these three parameters and also displays the same plot as **Cell5: Set and check Lattice parameter-cp**. The unit cell intensity should look clearer, and the curves should overlap more.
 
+### Cell7: Adjust offsets for unitcell-cp
+
+<img width="1203" height="648" alt="image" src="https://github.com/user-attachments/assets/3a9c4eb3-f187-42f5-9d22-48130e269c94" />
+
+This cell allows you to adjust atomic arrangement by offsetting using `X offset` and `Y offset` sliders. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+
+### Cell8: Select positions in unitcell-cp
+
+**Variables**
+
+`atom_name_list`: You should put the names of the atoms in the unit cell. I recommend assigning one atom in the unit cell to one name, but you can assign multiple atoms to one name. <br>
+
+For each name, you are prompted to click the peak or center positions of atomic intensities in the unit cell image, as follows.
+
+<img width="590" height="669" alt="image" src="https://github.com/user-attachments/assets/04b80e86-4983-4221-b816-8c0e9345de85" />
+
+Using the drop-down menu, you can select the atom type that you defined in `atom_name_list`. You can use `Undo` button to undo your click. Hit the `Save` button to save the coordinates so that the coordinates can be used in the following cells.
+
+### Cell8: Select positions in unitcell-cp
+
+
+
 
 ## Acknowlege
 
-The Fe<sub>3</sub>GaTe<sub>2</sub> single crystal for tutorial image was grown by Dr. Vadym Kulichenko at the National High Magnetic Field Laboratory (Tallahassee, USA). The tutorial TEM image was obtained using TEM facility of the National High Magnetic Laboratory (Tallahassee, USA) by Dr. Yan Xin at the National High Magnetic Field Laboratory (Tallahassee, USA).
+The Fe<sub>3</sub>GaTe<sub>2</sub> single crystal for the tutorial image was grown by Dr. Vadym Kulichenko at the National High Magnetic Field Laboratory (Tallahassee, USA). The tutorial TEM image was obtained using TEM facility of the National High Magnetic Laboratory (Tallahassee, USA) by Dr. Yan Xin at the National High Magnetic Field Laboratory (Tallahassee, USA).
 
