@@ -59,11 +59,22 @@ The isotropic Gaussian function stands for fitting a peak profile of an atom and
 
 The workflow of this code is following.
 
-(1) Preprocessing TEM image with interactive widgets (intensity modulation, rotation, clip)
-(2) Optimizing lattice constants and define unitcell window
-(3) Optimizing atomic positions and intensities in the unitcell
-(4) Optimizing atomic positions and intensities in the image
+(1) Preprocessing TEM image with interactive widgets (intensity modulation, rotation, clip) <br>
+(2) Optimizing lattice constants and define unitcell window <br>
+(3) Optimizing atomic positions in the unitcell and the Gaussian parameters <br>
+(4) Optimizing atomic positions in the image and the Gaussian parameters <br>
+
+For tutorial, there is a TEM image of Fe<sub>3</sub>GaTe<sub>2</sub> in `Example image/`. The notebook file `TEM_lattice_image_analyzer_v3.ipynb` was preset for this image. `TEM_lattice_image_analyzer_v3.ipynb` has multiple cells and following subsection will explain each cell. Some cell might contatin a line #_______________________ . In this case,  you only need to care about the upper part of the line. If there is no such line, you do not need to care about anything but just run the cell. Names of some cell end with "-cp". This means check point and you can start from the cell without running previous cell again except cell1 (all results from the previous cells are saved). 
+
+### Cell1: Import modules and TEM image
+
+**Variables**
+
+`sample`: The name of sample. A directory with name `sample` will be created and all results from this notebook will be saved there. <br>
+`file_name`: A directory of target TEM image. <br>
 
 
+## Acknowlege
 
+The Fe<sub>3</sub>GaTe<sub>2</sub> single crystal for tutorial image was grown by Dr. Vadym Kulichenko at the National High Magnetic Field Laboratory (Tallahassee, USA). The tutorial TEM image was obtained using TEM facility of the National High Magnetic Laboratory (Tallahassee, USA) by Dr. Yan Xin at the National High Magnetic Field Laboratory (Tallahassee, USA).
 
