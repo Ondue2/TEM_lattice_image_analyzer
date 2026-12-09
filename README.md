@@ -101,7 +101,7 @@ In this cell, you can crop the image using the sliders. Hit the `Update image` b
 `x_factor`: Multiplying factor to `x_lattcie_constant` <br>
 `y_factor`: Multiplying factor to `y_lattcie_constant` <br>
 
-For `x_factor` and `y_factor`, they could be projection factors of the TEM image. For example, if the sample is cut to have a normal vector along the (110) direction, and the structure is hexagonal, the projection factor is $\sqrt{3}/2$ for the lattice constants a and b. The lateral and vertical size of a grid cell is then calculated as `x_lattcie_constant`\*`x_factor` and `y_lattcie_constant`\*`y_factor`, respectively. With the size of the grid cell, a grid is generated to fill the image with some margins, as follows.
+For `x_factor` and `y_factor`, they could be projection factors of the TEM image. For example, if the sample is cut to have a normal vector along the (110) direction, and the structure is hexagonal, the projection factor is $\sqrt{3}/2$ for the lattice constants _a_ and _b_. The lateral and vertical size of a grid cell is then calculated as `x_lattcie_constant`\*`x_factor` and `y_lattcie_constant`\*`y_factor`, respectively. With the size of the grid cell, a grid is generated to fill the image with some margins, as follows.
 
 <img width="520" height="477" alt="image" src="https://github.com/user-attachments/assets/f06741e4-8c7f-489a-9d49-8a1c6effe2b7" />
 
