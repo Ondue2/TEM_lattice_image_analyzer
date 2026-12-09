@@ -222,6 +222,8 @@ Tightly crop the TEM image based on the atomic positions.
 
 As in **Cell11: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell11: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell11: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
 
+If you want to restart the optimization, please run the previous cell, then this cell. If you want to start from previously optimized parameters, please run the following cell and this cell consecutively.
+
 
 ## Acknowlege
 
