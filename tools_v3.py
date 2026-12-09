@@ -1,0 +1,1378 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Oct 28 14:24:15 2024
+
+@author: Admin
+"""
+
+# This is the class for the image rotation and clip
+
+import numpy as np
+import math
+from matplotlib.patches import Rectangle
+from matplotlib.collections import PatchCollection
+import tensorflow as tf
+import matplotlib.pyplot as plt
+from scipy.signal import find_peaks
+from scipy.optimize import differential_evolution, minimize_scalar
+from skimage.feature import peak_local_max
+import ipywidgets as widgets
+from ipywidgets import interact
+import copy
+import Gaussian_functions_v3 as gf
+from scipy.ndimage import rotate
+from IPython.display import display
+
+def intensity_clipper(TEM_array, cache_dir=None):
+
+    TEM_original = TEM_array.astype(np.float32)
+    TEM_clipped = TEM_original.copy()
+
+    min_value = float(np.min(TEM_original))
+    max_value = float(np.max(TEM_original))
+
+    counts, bins = np.histogram(TEM_original.ravel(), bins=1000)
+
+    # Intensity slider
+    intensity_slider = widgets.FloatRangeSlider(
+        min=min_value,
+        max=max_value,
+        value=[min_value, max_value],
+        step=1,
+        continuous_update=True,
+        description="Intensity:",
+        layout=widgets.Layout(width="90%")
+    )
+
+    # Initialize figure only once
+    with plt.ioff():
+
+        fig, ax = plt.subplots(1, 2, figsize=(15, 5))
+
+        ax[0].stairs(counts, bins, fill=True)
+        ax[0].set_xlabel("Value")
+        ax[0].set_ylabel("Count")
+
+        low_line = ax[0].axvline(min_value, color="red")
+        high_line = ax[0].axvline(max_value, color="red")
+
+        image = ax[1].imshow(
+            TEM_clipped, cmap="grey", vmin=0, vmax=10
+        )
+
+        ax[1].set_title("Clipped image")
+
+    # Update only the vertical lines
+    def update_lines(change=None):
+
+        low_value, high_value = intensity_slider.value
+
+        low_line.set_xdata([low_value, low_value])
+        high_line.set_xdata([high_value, high_value])
+
+        fig.canvas.draw_idle()
+
+    intensity_slider.observe(update_lines, names="value")
+
+    # Update button
+    update_button = widgets.Button(
+        description="Update image",
+        button_style="primary",
+        icon="refresh"
+    )
+
+    def update_image(button):
+
+        low_value, high_value = intensity_slider.value
+
+        if high_value <= low_value:
+            return
+
+        # Clip and normalize intensity in place
+        np.clip(
+            TEM_original,
+            low_value,
+            high_value,
+            out=TEM_clipped
+        )
+
+        TEM_clipped[:] -= low_value
+        TEM_clipped[:] *= 10 / (high_value - low_value)
+
+        # Update existing image
+        image.set_data(TEM_clipped)
+
+        fig.canvas.draw_idle()
+
+    update_button.on_click(update_image)
+
+    # Initial normalization
+    update_image(None)
+
+    display(
+        intensity_slider,
+        update_button,
+        fig.canvas
+    )
+
+    # Save button
+    if cache_dir is not None:
+
+        save_button = widgets.Button(
+            description="Save image",
+            button_style="success",
+            icon="save"
+        )
+
+        output = widgets.Output()
+
+        def save_image(button):
+
+            np.save(
+                f"{cache_dir}/TEM_intensity_clipped",
+                TEM_clipped
+            )
+
+            with output:
+                output.clear_output()
+                print(f"Saved: {cache_dir}/TEM_intensity_clipped")
+
+        save_button.on_click(save_image)
+
+        display(save_button, output)
+
+def rotate_image_manually(TEM_array, cache_dir=None):
+
+    TEM_original = TEM_array.astype(np.float32)
+    rotated_im = TEM_original
+
+    current_hline = TEM_array.shape[0] // 2
+
+    angle_slider =widgets.FloatSlider(
+            min=-90,
+            max=90,
+            value=0,
+            step=0.1,
+            continuous_update=True,
+            description="Angle:",
+            layout=widgets.Layout(width="90%")
+        )
+
+    h_line_slider=widgets.IntSlider(
+            min=0,
+            max=TEM_array.shape[0] - 1,
+            value=current_hline,
+            step=1,
+            continuous_update=True,
+            description="H-line:",
+            layout=widgets.Layout(width="90%")
+        )
+
+    # Initialize figure only once
+    with plt.ioff():
+
+        fig, ax = plt.subplots(1, 1)
+
+        image = ax.imshow(rotated_im, cmap="grey", vmin=0, vmax=10)
+        h_line = ax.axhline(y=current_hline, color="red", linewidth=0.8)
+        ax.set_title("Rotated image")
+
+    # Update only the vertical lines
+    def update_lines(change=None):
+
+        h_line_value = h_line_slider.value
+        h_line.set_ydata([h_line_value, h_line_value])
+        fig.canvas.draw_idle()
+
+    h_line_slider.observe(update_lines, names="value")
+
+    def update_angle(change=None):
+
+        angle = angle_slider.value
+
+        rotated_im = rotate(TEM_original, angle, order=1, reshape=False)
+
+        image.set_data(rotated_im)
+        fig.canvas.draw_idle()
+
+    angle_slider.observe(update_angle, names="value")
+
+    display(
+        h_line_slider,
+        angle_slider,
+        fig.canvas
+    )
+
+    # Save button
+    if cache_dir is not None:
+
+        save_button = widgets.Button(
+            description="Save image",
+            button_style="success",
+            icon="save"
+        )
+
+        output = widgets.Output()
+
+        def save_image(button):
+
+            rotated_im_saved = rotate(TEM_original, angle_slider.value, order=1, reshape=True)
+
+            np.save(
+                f"{cache_dir}/TEM_rotated_manually",
+                rotated_im_saved
+            )
+
+            with output:
+                output.clear_output()
+                print(f"Saved: {cache_dir}/TEM_rotated_manually")
+
+        save_button.on_click(save_image)
+
+        display(save_button, output)
+
+def clip_image(TEM_array, cache_dir=None):
+
+    TEM_original = TEM_array.astype(np.float32)
+    height, width = TEM_original.shape
+    im_clipped = TEM_original.copy()
+
+    # Sliders
+    vertical_slider = widgets.IntRangeSlider(
+        min=0,
+        max=height,
+        value=[0, height],
+        step=1,
+        continuous_update=True,
+        description="Up / Down:",
+        layout=widgets.Layout(width="90%")
+    )
+
+    horizontal_slider = widgets.IntRangeSlider(
+        min=0,
+        max=width,
+        value=[0, width],
+        step=1,
+        continuous_update=True,
+        description="Left / Right:",
+        layout=widgets.Layout(width="90%")
+    )
+
+    # Initialize figure only once
+    with plt.ioff():
+
+        fig, ax = plt.subplots(1, 2, figsize=(15, 5))
+
+        ax[0].imshow(TEM_original, cmap="grey", vmin=0, vmax=10)
+        ax[0].set_title("Before clipping")
+
+        rect = Rectangle(
+            (-0.5, -0.5),
+            width,
+            height,
+            linewidth=1.5,
+            edgecolor="red",
+            facecolor="none"
+        )
+
+        ax[0].add_patch(rect)
+
+        ax[1].set_title("After clipping")
+        ax[1].imshow(TEM_original, cmap="grey", vmin=0, vmax=10)
+
+    # Update only the rectangle
+    def update_rectangle(change=None):
+
+        up, down = vertical_slider.value
+        left, right = horizontal_slider.value
+
+        rect.set_xy((left-0.5, up-0.5))
+        rect.set_width(right-left)
+        rect.set_height(down-up)
+
+        fig.canvas.draw_idle()
+
+    vertical_slider.observe(update_rectangle, names="value")
+    horizontal_slider.observe(update_rectangle, names="value")
+
+    # Update clipped image
+    update_button = widgets.Button(
+        description="Update image",
+        button_style="primary",
+        icon="refresh"
+    )
+
+    def update_image(button):
+
+        nonlocal im_clipped
+
+        up, down = vertical_slider.value
+        left, right = horizontal_slider.value
+
+        if up >= down or left >= right:
+            return
+
+        im_clipped = TEM_original[up:down, left:right].copy()
+
+        ax[1].clear()
+        ax[1].imshow(im_clipped, cmap="grey", vmin=0, vmax=10)
+        ax[1].set_title("After clipping")
+
+        fig.canvas.draw_idle()
+
+    update_button.on_click(update_image)
+
+    display(
+        vertical_slider,
+        horizontal_slider,
+        update_button,
+        fig.canvas
+    )
+
+    # Save button
+    if cache_dir is not None:
+
+        save_button = widgets.Button(
+            description="Save image",
+            button_style="success",
+            icon="save"
+        )
+
+        output = widgets.Output()
+
+        def save_image(button):
+
+            np.save(f"{cache_dir}/im_clipped", im_clipped)
+
+            with output:
+                output.clear_output()
+                print(f"Saved: {cache_dir}/im_clipped")
+
+        save_button.on_click(save_image)
+
+        display(save_button, output)
+
+class lattice_position():
+    def __init__(self, x, y, x_off, y_off, len_pix, row, col, sliding):
+        
+        self.x = x
+        self.y = y
+        self.x_off = x_off
+        self.y_off = y_off
+        self.len_pix = len_pix
+        self.row = row
+        self.col = col
+        self.sliding = sliding
+        
+    def lattices(self):
+
+        x = np.arange(self.col)*self.x/self.len_pix + self.x_off
+        y = np.arange(self.row)*self.y/self.len_pix + self.y_off
+
+        X, Y = np.meshgrid(x, y)
+
+        lattices = np.stack([X, Y], axis = 2)
+
+        for i in range(self.row - 1):
+
+            lattices[i+1, :, 0] += self.sliding[i]
+        
+        return np.round(lattices).astype(int)
+
+    def boxes(self, lattices):
+
+        patches = []
+
+        for i in range(self.row):
+            for j in range(self.col):
+
+                x = lattices[i,j][0]
+                y = lattices[i,j][1]
+                
+                patches.append(Rectangle((x, y), self.x/self.len_pix, self.y/self.len_pix))
+                
+        collection = PatchCollection(patches, edgecolor='red', facecolor = 'none')
+        
+        return collection
+
+    def overlapping(self, image, lattices):
+    
+        dy = int(np.round(self.y / self.len_pix))
+        dx = int(np.round(self.x / self.len_pix))
+    
+        height, width = image.shape[:2]
+    
+        X = (lattices[:, :, 0, None] + np.arange(dx)) % width
+        Y = (lattices[:, :, 1, None] + np.arange(dy)) % height
+    
+        image_array = image[Y[..., :, None], X[..., None, :]]
+    
+        return image_array, image_array.mean(axis=(0, 1))
+
+def lattice_parameter_tunning(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+
+    lat = lattice_position(x, y, x_off, y_off, len_pix, row, col, sliding)
+    lattices = lat.lattices()
+    image_array, unit_cell_image = lat.overlapping(im_analyzed, lattices)
+    
+    fig, ax = plt.subplots(1, 3, figsize = (10, 3))
+    
+    ax[0].set_title("0 row x-scan for x check")
+    ax[1].set_title("0 col y-scan for y check")
+    ax[2].set_title("0 col x-scan for slidings check")
+    
+    for i in range(image_array.shape[1]):
+    
+        image = np.mean(image_array[0, i], axis = 0)
+        n_image = image/np.max(image)
+        
+        ax[0].plot(n_image)
+    
+    for i in range(image_array.shape[0]):
+    
+        image = np.mean(image_array[i, 0], axis = 1)
+        n_image = image/np.max(image)
+    
+        ax[1].plot(n_image)
+    
+    for i in range(image_array.shape[0]):
+    
+        image = np.mean(image_array[i, 0], axis = 0)
+        n_image = image/np.max(image)
+    
+        ax[2].plot(n_image)
+    
+    fig, ax =  plt.subplots(1, 1, figsize = (5, 5))
+    
+    ax.imshow(im_analyzed, cmap = "grey", vmin=0, vmax=10)   
+    collection = lat.boxes(lattices)    
+    ax.add_collection(collection)
+    ax.set_title('TEM image with grid')
+
+    TEM_image_with_grid = fig
+
+    fig, ax =  plt.subplots(1, 1, figsize = (5, 5))
+    
+    ax.imshow(unit_cell_image, cmap = "grey", vmin=0, vmax=10)
+    ax.set_title('Unit cell image')
+    
+    plt.show()
+
+def extract_curves(image, positions, dx, dy, axis):
+
+    height, width = image.shape[:2]
+
+    X = (positions[:, 0, None] + np.arange(dx)) % width
+    Y = (positions[:, 1, None] + np.arange(dy)) % height
+
+    images = image[Y[:, :, None], X[:, None, :]]
+
+    curves = images.mean(axis=axis)
+
+    curves = curves / np.maximum(
+        np.max(np.abs(curves), axis=1, keepdims=True),
+        1e-12
+    )
+
+    return curves
+
+def x_lattice_objective(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+
+    x = np.asarray(x).item()
+
+    lat = lattice_position(x, y, x_off, y_off, len_pix, row, col, sliding)
+    positions = lat.lattices()[0, :]
+    curves = extract_curves(im_analyzed, positions, int(x/len_pix), int(y/len_pix), axis=1)
+
+    return np.square((curves - curves.mean(axis=0)).ravel()).mean()
+
+
+def y_lattice_objective(y, x, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+
+    y = np.asarray(y).item()
+
+    lat = lattice_position(x, y, x_off, y_off, len_pix, row, col, sliding)
+    positions = lat.lattices()[:, 0]
+    curves = extract_curves(im_analyzed, positions, int(x/len_pix), int(y/len_pix), axis=2)
+
+    return np.square((curves - curves.mean(axis=0)).ravel()).mean()
+
+
+def sliding_objective(sliding_param, x, y, x_off, y_off, len_pix, row, col, im_analyzed):
+
+    lat = lattice_position(x, y, x_off, y_off, len_pix, row, col, sliding_param)
+    positions = lat.lattices()[:, 0]
+    curves = extract_curves(im_analyzed, positions, int(x/len_pix), int(y/len_pix), axis=1)
+
+    return np.square((curves - curves.mean(axis=0)).ravel()).mean()
+
+def get_optimal_x(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+
+    results = differential_evolution(
+        x_lattice_objective,
+        bounds=[(0.9*x, 1.1*x)],
+        args=(y, x_off, y_off, len_pix, row, col, sliding, im_analyzed),
+        polish=False
+    )
+
+    return results.x[0]
+
+def get_optimal_y(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+    
+    results = differential_evolution(
+        y_lattice_objective,
+        bounds=[(0.9*y, 1.1*y)],
+        args=(x, x_off, y_off, len_pix, row, col, sliding, im_analyzed),
+        polish=False
+    )
+
+    return results.x[0]
+
+def get_optimal_sliding(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+
+    half_period = x / len_pix / 2
+
+    bounds = [(-half_period, half_period)] * (row - 1)
+
+    results = differential_evolution(
+        sliding_objective,
+        bounds=bounds,
+        args=(x, y, x_off, y_off, len_pix, row, col, im_analyzed),
+        polish=False
+    )
+
+    return results.x
+
+def get_optimal(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed):
+
+    optimal_x = get_optimal_x(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed)
+    optimal_y = get_optimal_y(optimal_x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed)
+    optimal_sliding = get_optimal_sliding(optimal_x, optimal_y, x_off, y_off, len_pix, row, col, sliding, im_analyzed)
+
+    return optimal_x, optimal_y, optimal_sliding
+
+
+def adjust_offsets(x, y, x_off, y_off, len_pix, row, col, sliding, im_analyzed, cache_dir = None, unitcell_results_dir = None):
+
+    x_off_new = x_off
+    y_off_new = y_off
+
+    lat = lattice_position(x, y, x_off, y_off, len_pix, row, col, sliding)
+    lattices = lat.lattices()
+    _, unit_cell_image = lat.overlapping(im_analyzed, lattices)
+
+    x_off_slider=widgets.FloatSlider(
+            min=x_off - unit_cell_image.shape[1]/2,
+            max=x_off + unit_cell_image.shape[1]/2,
+            step=0.1,
+            value=x_off,
+            continuous_update=True,
+            description="X offset:",
+            layout=widgets.Layout(width="90%")
+        )
+
+    y_off_slider=widgets.FloatSlider(
+            min=y_off - unit_cell_image.shape[0]/2,
+            max=y_off + unit_cell_image.shape[0]/2,
+            step=0.1,
+            value=y_off,
+            continuous_update=True,
+            description="Y offset:",
+            layout=widgets.Layout(width="90%")
+        )
+
+    # Initialize figure only once
+    with plt.ioff():
+
+        fig, ax = plt.subplots(1, 1)
+        image = plt.imshow(unit_cell_image, cmap = "grey", vmin=0, vmax=10)
+        plt.title("unit_cell_image")
+
+    # Update unit cell image
+    def update_offsets(change=None):
+
+        nonlocal unit_cell_image, lattices
+
+        x_off_new = x_off_slider.value
+        y_off_new = y_off_slider.value
+
+        lat = lattice_position(
+            x, y, x_off_new, y_off_new,
+            len_pix, row, col, sliding
+        )
+
+        lattices = lat.lattices()
+
+        _, unit_cell_image = lat.overlapping(
+            im_analyzed, lattices
+        )
+
+        image.set_data(unit_cell_image)
+        fig.canvas.draw_idle()
+
+    x_off_slider.observe(update_offsets, names="value")
+    y_off_slider.observe(update_offsets, names="value")
+
+    display(
+        x_off_slider,
+        y_off_slider,
+        fig.canvas
+    )
+   
+    if cache_dir is not None:
+        if unitcell_results_dir is not None:
+
+            save_button = widgets.Button(
+                description="Save image",
+                button_style="success",
+                icon="save"
+            )
+    
+            output = widgets.Output()
+    
+            def save_image(button):
+    
+                np.save(f"{cache_dir}/lattices", lattices)
+                np.save(f"{unitcell_results_dir}/unit_cell_image", unit_cell_image)
+    
+                with output:
+                    output.clear_output()
+                    print(f"Saved: {cache_dir}/lattices")
+                    print(f"Saved: {unitcell_results_dir}/unit_cell_image")
+
+            save_button.on_click(save_image)
+    
+            display(save_button, output)
+
+def select_atoms(image, atom_types, cache_dir = None):
+
+    atom_index = {atom:i for i, atom in enumerate(atom_types)}
+    posit_pix = [[] for atom in atom_types]
+
+    atom_positions = {atom: [] for atom in atom_types}
+    history = []
+
+    fig, ax = plt.subplots(figsize=(7, 7))
+
+    ax.imshow(image, cmap="grey", vmin=0, vmax=10)
+    ax.set_title("Select atomic positions")
+
+    dropdown = widgets.Dropdown(
+        options=atom_types,
+        description="Atom type:"
+    )
+
+    undo_button = widgets.Button(
+        description="Undo",
+        icon="undo"
+    )
+
+    output = widgets.Output()
+
+    markers = {}
+
+    for atom in atom_types:
+
+        markers[atom] = ax.scatter(
+            [], [],
+            marker="+",
+            s=100,
+            label=atom
+        )
+
+    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1))
+    fig.tight_layout()
+
+    def update():
+
+        for atom in atom_types:
+
+            positions = np.asarray(
+                atom_positions[atom]
+            ).reshape(-1, 2)
+
+            positions[:,0] = positions[:,0]*image.shape[1]
+            positions[:,1] = positions[:,1]*image.shape[0]
+
+            markers[atom].set_offsets(positions)
+
+        fig.canvas.draw_idle()
+
+    def onclick(event):
+
+        if event.inaxes != ax or event.button != 1:
+            return
+
+        x = float(event.xdata)
+        y = float(event.ydata)
+
+        atom = dropdown.value
+
+        atom_positions[atom].append([x/image.shape[1], y/image.shape[0]])
+        posit_pix[atom_index[atom]].append([x, y])
+        history.append(atom)
+
+        update()
+
+    def undo(button):
+
+        if len(history) > 0:
+
+            atom = history.pop()
+            atom_positions[atom].pop()
+            posit_pix[atom_index[atom]].pop()
+
+            update()
+
+    fig.canvas.mpl_connect("button_press_event", onclick)
+    undo_button.on_click(undo)
+
+    display(widgets.HBox([dropdown, undo_button]))
+    display(output)
+
+    plt.show()
+
+    if cache_dir is not None:
+
+        save_button = widgets.Button(
+            description="Save",
+            button_style="success",
+            icon="save"
+        )
+
+        save_output = widgets.Output()
+
+        def save(button):
+
+            atom_num_list = [len(posit_pix[i]) for i in range(len(posit_pix))] 
+            
+            np.save(f"{cache_dir}/atom_name_list", atom_types)
+            np.save(f"{cache_dir}/atom_num_list", atom_num_list)
+            np.save(f"{cache_dir}/posit_pix", np.array(posit_pix, dtype=object))
+    
+            with output:
+                save_output.clear_output()
+                print(f"Saved: {cache_dir}/atom_name_list")
+                print(f"Saved: {cache_dir}/atom_num_list")
+                print(f"Saved: {cache_dir}/posit_pix")
+
+        save_button.on_click(save)
+        display(save_button, save_output)
+
+def unit_cell_peak_finder(peak_finder_pad_size_list, atom_num_list, posit_pix, unit_cell_image):
+    
+    posit_pix_peaks = []
+    
+    atom_num_list = np.array(atom_num_list).astype(int)
+    height, width = unit_cell_image.shape
+
+    none_counts = []
+
+    for i in range(len(atom_num_list)):
+    
+        peaks = []
+        peak_ra = np.zeros((atom_num_list[i], 2))
+
+        none_count = 0
+        
+        for j in range(atom_num_list[i]):
+            
+            cen_x = int(np.round(posit_pix[i][j, 0]))
+            cen_y = int(np.round(posit_pix[i][j, 1]))
+            
+            r = peak_finder_pad_size_list[i]
+            
+            # Restrict search range to image boundaries
+            x_min = max(0, cen_x - r)
+            x_max = min(width, cen_x + r + 1)
+            
+            y_min = max(0, cen_y - r)
+            y_max = min(height, cen_y + r + 1)
+            
+            peak = peak_local_max(
+                unit_cell_image[y_min:y_max, x_min:x_max],
+                num_peaks=1,
+                exclude_border=False
+            )
+
+            if len(peak) == 0:
+    
+                peak_ra[j][0] = posit_pix[i][j,0]
+                peak_ra[j][1] = posit_pix[i][j,1]
+    
+                none_count +=1
+
+            else:
+            
+                peak_ra[j][0] = peak[0][1] + x_min
+                peak_ra[j][1] = peak[0][0] + y_min
+
+        none_counts.append(none_count)
+        
+        peaks = np.array(peak_ra)
+        posit_pix_peaks.append(peaks)
+    
+    return posit_pix_peaks, none_counts
+
+def interactive_peak_finder_unitcell(atom_num_list, posit_pix, unit_cell_image, atom_name_list, unitcell_results_dir):
+
+    posit_pix_peaks = None
+
+    # Generate input fields for each atom
+    pad_size_widgets = [
+        widgets.IntText(
+            value=2,
+            description=str(atom),
+            layout=widgets.Layout(width="180px")
+        )
+        for atom in atom_name_list
+    ]
+    
+    # Marker size input
+    marker_size_widget = widgets.IntText(
+        value=20,
+        description="Marker size:"
+    )
+
+    threshold_widget = widgets.IntText(
+        value=2,
+        description="Threshold:"
+    )
+
+    # Buttons
+    find_button = widgets.Button(
+        description="Find peak",
+        button_style="primary",
+        icon="search"
+    )
+    
+    save_button = widgets.Button(
+        description="Save",
+        button_style="success",
+        icon="save",
+        disabled=True
+    )
+    
+    output = widgets.Output()
+    save_output = widgets.Output()
+
+    def find_peak(button):
+    
+        nonlocal posit_pix_peaks
+    
+        save_button.disabled = True
+    
+        peak_finder_pad_size_list = [
+            w.value for w in pad_size_widgets
+        ]
+    
+        marker_size = marker_size_widget.value
+        threshold = threshold_widget.value
+    
+        with output:
+    
+            output.clear_output(wait=True)
+            plt.close("all")
+    
+            posit_pix_peaks, none_counts =unit_cell_peak_finder(
+                peak_finder_pad_size_list,
+                atom_num_list,
+                posit_pix,
+                unit_cell_image,
+            )
+
+            for i, name in enumerate(atom_name_list):
+                print(f"{name} none counts: {none_counts[i]}")
+
+            names = []
+            numbers = []
+
+            for i, name in enumerate(atom_name_list):
+                n = 0
+                for j in range(atom_num_list[i]):
+                    posit_manual = np.asarray(posit_pix[i][j])
+                    posit_peak = np.asarray(posit_pix_peaks[i][j])
+
+                    norm = np.linalg.norm(posit_manual - posit_peak)
+                    if norm > threshold:
+                        n += 1
+                        if not name in names:
+                            names.append(name)
+
+                if n != 0:
+                    numbers.append(n)
+
+            for i, name in enumerate(names):
+                print(f"The difference(s) between the peaks are beyond the threshold for {numbers[i]} number of {name}")
+                
+            plt.figure()
+            plt.imshow(unit_cell_image, cmap = "grey", vmin=0, vmax=10)
+            for i in range(len(atom_num_list)):
+                plt.scatter(posit_pix_peaks[i].T[0], posit_pix_peaks[i].T[1], s = marker_size)
+            plt.show()
+            
+            save_button.disabled = False
+
+    def save_peaks(button):
+    
+        np.save(
+            f"{unitcell_results_dir}/posit_pix_peaks",
+            np.array(posit_pix_peaks, dtype=object)
+        )
+    
+        with save_output:
+            save_output.clear_output()
+            print(f"Saved: {unitcell_results_dir}/posit_pix_peaks")
+
+    find_button.on_click(find_peak)
+    save_button.on_click(save_peaks)
+
+    # Arrange input fields
+    pad_size_layout = widgets.GridBox(
+        children=pad_size_widgets,
+        layout=widgets.Layout(
+            grid_template_columns="repeat(3, 180px)",
+            grid_gap="5px 10px"
+        )
+    )
+    
+    display(
+        widgets.VBox([
+            widgets.HTML("<b>Peak finder pad sizes</b>"),
+            pad_size_layout,
+            threshold_widget,
+            marker_size_widget,
+            widgets.HBox([find_button, save_button]),
+            output,
+            save_output
+        ])
+    )
+
+    
+        
+def unpack_atom_type(packed_array, lattice_num, atom_num_list):
+
+    atom_type_num = len(atom_num_list)
+    unpacked_array = []
+    
+    accul = 0
+
+    for i in range(atom_type_num):
+
+        unpacked_array.append(packed_array[:, accul : accul + lattice_num*atom_num_list[i]])
+        accul += lattice_num*atom_num_list[i]
+
+    return unpacked_array
+
+def unit_cell_optimization_result(posit_pix, atom_num_list, pad_size, unit_cell_image, unit_cell_image_shape, unitcell_results_dir, atom_name_list, marker_size):
+
+    dposit = np.load(f"{unitcell_results_dir}/atom_positions_in_unit_cell.npy")
+    unit_cell_params =  np.load(f"{unitcell_results_dir}/unit_cell_params.npy")
+    
+    tfv_dposit = tf.Variable(tf.cast(dposit, dtype = tf.float32))
+    tfv_unit_cell_params = tf.Variable(tf.cast(unit_cell_params, dtype = tf.float32))
+    
+    positions = np.concatenate(posit_pix, axis = 0).T
+
+    X_pad, Y_pad, pad_indices = prepare_geometry(positions, pad_size, im_shape=unit_cell_image_shape, periodic=True)
+
+    tf_X_pad = tf.convert_to_tensor(X_pad, dtype = tf.float32)
+    tf_Y_pad = tf.convert_to_tensor(Y_pad, dtype = tf.float32)
+    tf_pad_indicies = tf.convert_to_tensor(pad_indices, dtype=tf.int32)
+    
+    atom_resolved_positions = unpack_atom_type(positions+dposit, 1, atom_num_list)
+    atom_resolved_params = unpack_atom_type(unit_cell_params, 1, [1]*len(atom_num_list))
+
+    Unit_cell_markers = plt.figure()
+        
+    plt.imshow(unit_cell_image, cmap = "gray", vmin=0, vmax=10)
+    plt.title("Unit cell w/ markers")
+
+    unit_cell_information = ""
+    
+    for atom in range(len(atom_num_list)):
+    
+        plt.scatter(
+            atom_resolved_positions[atom][0, :],
+            atom_resolved_positions[atom][1, :],
+            s=marker_size,
+            label=atom_name_list[atom]
+        )
+    
+        positions = atom_resolved_positions[atom].T
+        params = atom_resolved_params[atom].T
+    
+        columns = [
+            "x", "y", "A_aiso", "sig_xp", "sig_xn",
+            "sig_yp", "sig_yn", "theta", "A_iso", "sig_iso"
+        ]
+    
+        # Table title
+        table_string = f"Atomic positions and Gaussian parameters of {atom_name_list[atom]}:\n\n"
+    
+        # Column headers
+        table_string += "".join(f"{name:>10}" for name in columns) + "\n"
+        table_string += "-" * (10 * len(columns)) + "\n"
+    
+        # Table rows
+        for position, param in zip(positions, params):
+    
+            values = [*position, *param]
+    
+            table_string += "".join(f"{v:>10.2f}" for v in values) + "\n"
+    
+        table_string += "\n"
+    
+        print(table_string)
+    
+        unit_cell_information += table_string
+
+    plt.legend(loc = "lower left",
+              bbox_to_anchor = (1.02, 0),
+              frameon=False)
+    
+    Unit_cell_comparison, ax = plt.subplots(1, 2, figsize = (10, 5))
+
+    simul_image = gf.Gaussian_unitcell(tf_X_pad, tf_Y_pad, tf_pad_indicies, tfv_dposit, tfv_unit_cell_params, atom_num_list, unit_cell_image_shape)
+    
+    ax[0].imshow(unit_cell_image, cmap = "gray", vmin=0, vmax=10)
+    ax[0].set_title("Unit cell")
+    ax[1].imshow(simul_image, cmap = "gray", vmin=0, vmax=10)
+    ax[1].set_title("Simulated unit cell")
+
+    with open(f"{unitcell_results_dir}/unit_cell_information.txt", "w") as file:
+        file.write(unit_cell_information)
+
+    return (tfv_dposit, tfv_unit_cell_params, atom_resolved_positions, atom_resolved_params, simul_image, Unit_cell_markers, Unit_cell_comparison)
+
+def prepare_geometry(positions, pad_size):
+
+    positions = np.asarray(positions)
+    pad_size = int(pad_size)
+
+    r = np.arange(-pad_size, pad_size + 1)
+
+    X, Y = np.meshgrid(r, r)
+
+    X = X.reshape(1, -1)
+    Y = Y.reshape(1, -1)
+
+    pixel_x = positions[0, :, None] + pad_size + X
+    pixel_y = positions[1, :, None] + pad_size + Y
+
+    indices = np.stack([pixel_y, pixel_x], axis=-1)
+    indices = indices.reshape(-1, 2)
+
+    return X, Y, indices
+
+def positions_params_gen(lattices, posit_pix, tfv_dposit, tfv_unit_cell_params, lattice_num, atom_num_list):
+
+    total_num = (np.sum(np.array(atom_num_list))*lattice_num + 1e-8).astype(np.int64)
+    lattices = lattices.reshape(-1, 2)
+        
+    positions = np.zeros((2, total_num))
+    params = np.zeros((tfv_unit_cell_params.shape[0], total_num))
+    
+    accul = 0
+    accul_atom = 0
+          
+    for atom in range(len(atom_num_list)):
+        for lattice in range(lattice_num):
+
+            positions[:, lattice*atom_num_list[atom] + accul : (lattice+1)*atom_num_list[atom] + accul] = \
+            lattices[lattice][:,None] + posit_pix[atom].T  + np.array(tfv_dposit)[:, accul_atom: accul_atom + atom_num_list[atom]]
+            
+            params[:, lattice*atom_num_list[atom] + accul : (lattice+1)*atom_num_list[atom] + accul] =\
+            np.array(tfv_unit_cell_params)[:, atom][:,None]
+        
+        accul += lattice_num*atom_num_list[atom]
+        accul_atom += atom_num_list[atom]                    
+
+    return positions, params
+
+def positions_peak_finder(positions_c, atom_num_list, lattice_num, peak_finder_pad_size_list, im_analyzed):
+
+    positions_peak = np.zeros(positions_c.shape)
+    
+    atom_num_list = np.array(atom_num_list).astype(int)
+    lattice_num = np.array(lattice_num).astype(int)
+
+    height, width = im_analyzed.shape
+    
+    accul = 0
+
+    none_counts = []
+    
+    for atom in range(len(atom_num_list)):
+
+        none_count = 0
+        r = peak_finder_pad_size_list[atom]
+    
+        for i in range(atom_num_list[atom]*lattice_num):
+
+            cen_x = np.round(positions_c[0, accul]).astype(int)
+            cen_y = np.round(positions_c[1, accul]).astype(int)
+
+            # Restrict search range to image boundaries
+            x_min = max(0, cen_x - r)
+            x_max = min(width, cen_x + r + 1)
+            
+            y_min = max(0, cen_y - r)
+            y_max = min(height, cen_y + r + 1)
+            
+            peak = peak_local_max(
+                im_analyzed[y_min:y_max, x_min:x_max],
+                num_peaks=1,
+                exclude_border=False
+            )
+    
+            if len(peak) == 0:
+    
+                positions_peak[0, accul] = positions_c[0, accul]
+                positions_peak[1, accul] = positions_c[1, accul]
+    
+                none_count +=1
+    
+            else:
+                
+                positions_peak[0, accul] = peak[0][1] + x_min
+                positions_peak[1, accul] = peak[0][0] + y_min
+    
+            accul += 1
+
+        none_counts.append(none_count)
+
+    return positions_peak, none_counts
+
+def interactive_peak_finder(positions, atom_num_list, lattice_num,  im_analyzed, atom_name_list, results_dir):
+
+    positions_peak = None
+
+    # Generate input fields for each atom
+    pad_size_widgets = [
+        widgets.IntText(
+            value=2,
+            description=str(atom),
+            layout=widgets.Layout(width="180px")
+        )
+        for atom in atom_name_list
+    ]
+    
+    # Marker size input
+    marker_size_widget = widgets.IntText(
+        value=20,
+        description="Marker size:"
+    )
+
+    threshold_widget = widgets.IntText(
+        value=2,
+        description="Threshold:"
+    )
+
+    # Buttons
+    find_button = widgets.Button(
+        description="Find peak",
+        button_style="primary",
+        icon="search"
+    )
+    
+    save_button = widgets.Button(
+        description="Save",
+        button_style="success",
+        icon="save",
+        disabled=True
+    )
+    
+    output = widgets.Output()
+    save_output = widgets.Output()
+
+    def find_peak(button):
+    
+        nonlocal positions_peak
+    
+        save_button.disabled = True
+    
+        peak_finder_pad_size_list = [
+            w.value for w in pad_size_widgets
+        ]
+    
+        marker_size = marker_size_widget.value
+        threshold = threshold_widget.value
+    
+        with output:
+    
+            output.clear_output(wait=True)
+            plt.close("all")
+    
+            positions_peak, none_counts = positions_peak_finder(positions, atom_num_list, lattice_num, peak_finder_pad_size_list, im_analyzed)
+
+            for i, name in enumerate(atom_name_list):
+                print(f"{name} none counts: {none_counts[i]}")
+
+            atom_resolved_positions_peak = unpack_atom_type(positions_peak,  lattice_num,  atom_num_list)
+            atom_resolved_positions = unpack_atom_type(positions,  lattice_num,  atom_num_list)
+
+            names = []
+            numbers = []
+
+            for i, name in enumerate(atom_name_list):
+
+                displacement = (
+                    atom_resolved_positions_peak[i]
+                    - atom_resolved_positions[i]
+                )
+            
+                norms = np.linalg.norm(displacement, axis=0)
+            
+                n = np.count_nonzero(norms > threshold)
+            
+                if n > 0:
+                    print(
+                        f"{name}: {n} positions exceed "
+                        f"the threshold of {threshold} pixels."
+                    )
+
+            for i, name in enumerate(names):
+                print(f"The difference(s) between the peaks are beyond the threshold for {numbers[i]} number of {name}")
+                
+            plt.figure()
+            plt.imshow(im_analyzed, cmap = "gray", vmin = 0, vmax = 10)
+            plt.title("Positions look vaild?")
+            
+            for atom in range(len(atom_num_list)):
+                
+                plt.scatter(atom_resolved_positions_peak[atom][0,:], atom_resolved_positions_peak[atom][1,:], 
+                            s = marker_size)
+            plt.show()
+            
+            save_button.disabled = False
+
+    def save_peaks(button):
+
+        np.save(f"{results_dir}/positions_peak", positions_peak)
+    
+        with save_output:
+            save_output.clear_output()
+            print(f"Saved: {results_dir}/positions_peak")
+
+    find_button.on_click(find_peak)
+    save_button.on_click(save_peaks)
+
+    # Arrange input fields
+    pad_size_layout = widgets.GridBox(
+        children=pad_size_widgets,
+        layout=widgets.Layout(
+            grid_template_columns="repeat(3, 180px)",
+            grid_gap="5px 10px"
+        )
+    )
+    
+    display(
+        widgets.VBox([
+            widgets.HTML("<b>Peak finder pad sizes</b>"),
+            pad_size_layout,
+            threshold_widget,
+            marker_size_widget,
+            widgets.HBox([find_button, save_button]),
+            output,
+            save_output
+        ])
+    )
+
+
+
+def prepare_geometry(positions, pad_size, im_shape=None, periodic=False):
+
+    positions = np.asarray(positions, dtype=np.int32)
+    pad_size = int(pad_size)
+
+    r = np.arange(-pad_size, pad_size + 1, dtype=np.int32)
+
+    X, Y = np.meshgrid(r, r)
+
+    X = X.reshape(1, -1)
+    Y = Y.reshape(1, -1)
+
+    if periodic:
+
+        pixel_x = (positions[0, :, None] + X) % im_shape[1]
+        pixel_y = (positions[1, :, None] + Y) % im_shape[0]
+
+    else:
+
+        pixel_x = positions[0, :, None] + pad_size + X
+        pixel_y = positions[1, :, None] + pad_size + Y
+
+    indices = np.stack([pixel_y, pixel_x], axis=-1)
+    indices = indices.reshape(-1, 2)
+
+    return X, Y, indices.astype(np.int32)
+    
+def free_atom_opmization_results(positions, lattice_num, atom_num_list, pad_size, im_analyzed, marker_size, results_dir):
+
+    im_shape = im_analyzed.shape
+    
+    params = np.load(f"{results_dir}/params.npy")
+    dpositions = np.load(f"{results_dir}/dpositions.npy")
+
+    X_pad, Y_pad, pad_indices = prepare_geometry(positions, pad_size)
+    
+    tfv_params = tf.Variable(params, dtype = tf.float32)
+    tfv_dpositions = tf.Variable(dpositions, dtype = tf.float32)
+    
+    atom_resolved_positions = unpack_atom_type(positions+dpositions, lattice_num, atom_num_list)
+    atom_resolved_params = unpack_atom_type(params, lattice_num, atom_num_list)
+    
+    plt.imshow(im_analyzed, cmap = "gray", vmin = 0, vmax = 10)
+    plt.title("TEM image with markers")
+    
+    for atom in range(len(atom_num_list)):
+        
+        plt.scatter(atom_resolved_positions[atom][0,:], atom_resolved_positions[atom][1,:], s = marker_size)
+    
+    fig, ax = plt.subplots(1, 2, figsize = (10, 5))
+    
+    ax[0].imshow(im_analyzed, cmap = "gray", vmin = 0, vmax = 10)
+    ax[0].set_title("TEM image")
+    
+    ax[1].imshow(gf.Gaussian_np_fine(X_pad, Y_pad, pad_indices, dpositions, params, pad_size, im_shape), cmap = "gray", vmin = 0, vmax = 10)
+    ax[1].set_title("Simulated TEM image")
+
+    return tfv_params, tfv_dpositions, atom_resolved_positions, atom_resolved_params
+
+
+def boundary_cut(atom_resolved_positions, atom_resolved_params,
+                 row, col, cut_row=0, cut_col=0):
+
+    cut_atom_positions = []
+    cut_atom_params = []
+
+    for pos, par in zip(atom_resolved_positions,
+                        atom_resolved_params):
+
+        atoms_in_lattice = pos.shape[1] // (row * col)
+
+        pos = pos.reshape(
+            pos.shape[0], row, col, atoms_in_lattice
+        )
+
+        par = par.reshape(
+            par.shape[0], row, col, atoms_in_lattice
+        )
+
+        pos = pos[:, cut_row:row-cut_row,
+                     cut_col:col-cut_col, :]
+
+        par = par[:, cut_row:row-cut_row,
+                     cut_col:col-cut_col, :]
+
+        cut_atom_positions.append(
+            pos.reshape(pos.shape[0], -1)
+        )
+
+        cut_atom_params.append(
+            par.reshape(par.shape[0], -1)
+        )
+
+    return cut_atom_positions, cut_atom_params
+
