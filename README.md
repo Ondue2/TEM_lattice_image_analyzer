@@ -95,11 +95,11 @@ In this cell, you can crop the image using the sliders. Hit the `Update image` b
 
 **Variables**
 
-`len_pix`: Length of a pixel in angstrom
-`x_lattcie_constant`: Lattice parameter along the lateral direction
-`y_lattcie_constant`: Lattice parameter along the vertical direction
-`x_factor`: Multiplying factor to `x_lattcie_constant`
-`y_factor`: Multiplying factor to `y_lattcie_constant`
+`len_pix`: Length of a pixel in angstrom <br>
+`x_lattcie_constant`: Lattice parameter along the lateral direction <br>
+`y_lattcie_constant`: Lattice parameter along the vertical direction <br>
+`x_factor`: Multiplying factor to `x_lattcie_constant` <br>
+`y_factor`: Multiplying factor to `y_lattcie_constant` <br>
 
 For `x_factor` and `y_factor`, they could be projection factors of the TEM image. For example, if the sample is cut to have a normal vector along the (110) direction, and the structure is hexagonal, the projection factor is $\sqrt{3}/2$ for the lattice constants a and b. The lateral and vertical size of a grid cell is then calculated as `x_lattcie_constant`\*`x_factor` and `y_lattcie_constant`\*`y_factor`, respectively. With the size of the grid cell, a grid is generated to fill the image with some margins, as follows.
 
