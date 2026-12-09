@@ -60,36 +60,65 @@ The isotropic Gaussian function stands for fitting a peak profile of an atom and
 The workflow of this code is following.
 
 (1) Preprocessing TEM image with interactive widgets (intensity modulation, rotation, clip) <br>
-(2) Optimizing lattice constants and define unitcell window <br>
-(3) Optimizing atomic positions in the unitcell and the Gaussian parameters <br>
+(2) Optimizing lattice constants and defining the unit cell window <br>
+(3) Optimizing atomic positions in the unit cell and the Gaussian parameters <br>
 (4) Optimizing atomic positions in the image and the Gaussian parameters <br>
 
-For tutorial, there is a TEM image of Fe<sub>3</sub>GaTe<sub>2</sub> in `Example image/`. The notebook file `TEM_lattice_image_analyzer_v3.ipynb` was preset for this image. `TEM_lattice_image_analyzer_v3.ipynb` has multiple cells and following subsection will explain each cell. Some cell might contatin a line #_______________________ . In this case,  you only need to care about the upper part of the line. If there is no such line, you do not need to care about anything but just run the cell. Names of some cell end with "-cp". This means check point and you can start from the cell without running previous cell again except cell1 (all results from the previous cells are saved). 
+For the tutorial, there is a TEM image of Fe<sub>3</sub>GaTe<sub>2</sub> in `Example image/`. The notebook file `TEM_lattice_image_analyzer_v3.ipynb` was preset for this image. `TEM_lattice_image_analyzer_v3.ipynb` has multiple cells, and the following subsection will explain each cell. Some cell might contatin a line #_______________________ . In this case,  you only need to care about the upper part of the line. If there is no such line, you do not need to care about anything but just run the cell. Names of some cells end with "-cp". This means checkpoint, and you can start from the cell without running the previous cells again, except cell1 (all results from the previous cells are saved). 
 
 ### Cell1: Import modules and TEM image
 
 **Variables**
 
-`sample`: The name of sample. A directory with name `sample` will be created and all results from this notebook will be saved there. <br>
-`file_name`: A directory of target TEM image. <br>
+`sample`: The name of the sample. A directory with the name `sample` will be created, and all results from this notebook will be saved there. <br>
+`file_name`: The directory of the target TEM image. <br>
 
 ### Cell2: Clip intensity-cp
 
 <img width="1242" height="683" alt="image" src="https://github.com/user-attachments/assets/483f486a-b98f-467a-b130-f98716711559" />
 
-In this cell, you can clip the intensity of image. You can set the lowest and highest intensities interactively by using the slide, which will be displayed as the left and right red lines on the intensity hystogram (the left panel), respectively. The intensity of the image will be normalized to have 0 as a minimum value and 10 as a maximum value within the selected intensity range. Hit the `Update image` button and the image with normalized intensity will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+In this cell, you can clip the intensity of the image. You can set the lowest and highest intensities interactively by using the slider, which will be displayed as the left and right red lines on the intensity histogram (the left panel), respectively. The intensity of the image will be normalized to have 0 as a minimum value and 10 as a maximum value within the selected intensity range. Hit the `Update image` button and the image with normalized intensity will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
 
 ### Cell3: Align image manually-cp
 
 <img width="1239" height="589" alt="image" src="https://github.com/user-attachments/assets/49b8eb29-899f-4c2c-a842-d30f05f3d503" />
 
-In this cell, you can rotate the image to align it using `Angle` slide. There is an adjustable horizontal line (using `H-line` slide) as a reference line to compare. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+In this cell, you can rotate the image to align it using `Angle` slider. There is an adjustable horizontal line (using `H-line` slider) as a reference line to compare. Hit the `Save image` button to save the image so that the image can be used in the following cells.
 
 ### Cell4: Crop image-cp
 
 <img width="1228" height="631" alt="image" src="https://github.com/user-attachments/assets/5f22b211-1c12-4613-9ab7-11c35eaea886" />
 
-In this cell, you can crop the image using the slides. Hit the `Update image` button and the cropped image will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+In this cell, you can crop the image using the sliders. Hit the `Update image` button and the cropped image will show up on the right panel. Hit the `Save image` button to save the image so that the image can be used in the following cells.
+
+### Cell5: Set and check Lattice parameter-cp
+
+**Variables**
+
+`len_pix`: Length of a pixel in angstrom
+`x_lattcie_constant`: Lattice parameter along the lateral direction
+`y_lattcie_constant`: Lattice parameter along the vertical direction
+`x_factor`: Multiplying factor to `x_lattcie_constant`
+`y_factor`: Multiplying factor to `y_lattcie_constant`
+
+For `x_factor` and `y_factor`, they could be projection factors of the TEM image. For example, if the sample is cut to have a normal vector along the (110) direction, and the structure is hexagonal, the projection factor is $\sqrt{3}/2$ for the lattice constants a and b. The lateral and vertical size of a grid cell is then calculated as `x_lattcie_constant`\*`x_factor` and `y_lattcie_constant`\*`y_factor`, respectively. With the size of the grid cell, a grid is generated to fill the image with some margins, as follows.
+
+<img width="520" height="477" alt="image" src="https://github.com/user-attachments/assets/f06741e4-8c7f-489a-9d49-8a1c6effe2b7" />
+
+Therefore, the code has lattices, which are the coordinates of the upper-left corners of the grid cells. And the lattices can also be defined by (row, col) indices. The output of this cell also displays how similar the images in each grid cell are. First, it displays the average intensities across all grid cells.
+
+<img width="179" height="500" alt="image" src="https://github.com/user-attachments/assets/874bc77b-5f43-41cb-85db-f7abaaf4c867" />
+
+If the intensity profiles differ greatly between grid cells, the image will be blurred. It also plots three curves as follows.
+
+<img width="938" height="342" alt="image" src="https://github.com/user-attachments/assets/d1494f5d-72d9-4011-95de-8075bb2533c9" />
+
+The left, middle, and right panels show how the lateral size of the grid cell, the vertical size of the grid cell, and "sliding" capture the image (displaying overlapped curves in the good case). Here, "sliding" means lateral displacements between rows, which is useful for capturing sliding between layers in layered materials. These three parameters will be optimized in the following cell.
+
+### Cell6: Optimize lattice parameters-cp
+
+Optimize the lateral and vertical sizes of the grid cell and "sliding". It prints out the optimal values of these three parameters and also displays the same plot as **Cell5: Set and check Lattice parameter-cp**. The unit cell intensity should look clearer, and the curves should overlap more.
+
 
 ## Acknowlege
 
