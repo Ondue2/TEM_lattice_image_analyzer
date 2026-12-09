@@ -152,7 +152,7 @@ def rotate_image_manually(TEM_array, cache_dir=None):
             min=-90,
             max=90,
             value=0,
-            step=0.1,
+            step=0.01,
             continuous_update=True,
             description="Angle:",
             layout=widgets.Layout(width="90%")
@@ -231,7 +231,7 @@ def rotate_image_manually(TEM_array, cache_dir=None):
 
         display(save_button, output)
 
-def clip_image(TEM_array, cache_dir=None):
+def crop_image(TEM_array, cache_dir=None):
 
     TEM_original = TEM_array.astype(np.float32)
     height, width = TEM_original.shape
@@ -264,7 +264,7 @@ def clip_image(TEM_array, cache_dir=None):
         fig, ax = plt.subplots(1, 2, figsize=(15, 5))
 
         ax[0].imshow(TEM_original, cmap="grey", vmin=0, vmax=10)
-        ax[0].set_title("Before clipping")
+        ax[0].set_title("Before cropping")
 
         rect = Rectangle(
             (-0.5, -0.5),
@@ -277,7 +277,7 @@ def clip_image(TEM_array, cache_dir=None):
 
         ax[0].add_patch(rect)
 
-        ax[1].set_title("After clipping")
+        ax[1].set_title("After cropping")
         ax[1].imshow(TEM_original, cmap="grey", vmin=0, vmax=10)
 
     # Update only the rectangle
@@ -316,7 +316,7 @@ def clip_image(TEM_array, cache_dir=None):
 
         ax[1].clear()
         ax[1].imshow(im_clipped, cmap="grey", vmin=0, vmax=10)
-        ax[1].set_title("After clipping")
+        ax[1].set_title("After cropping")
 
         fig.canvas.draw_idle()
 
