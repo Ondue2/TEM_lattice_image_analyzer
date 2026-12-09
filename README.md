@@ -1,10 +1,10 @@
 # TEM_lattice_image_analyzer
 
-## Intrudoction
+## Introduction
 
-This code is designed to extract atomic positions and intensities from TEM images of lattice structures (assuming periodicity) using Jupyter Lab.
+This code is designed to extract atomic positions and intensities from TEM images of lattice structures (expecting periodicity) using JupyterLab.
 
-This code includes an interactive platform leveraging `ipympl` `ipywidgets` packages for preprocessing a TEM image.
+This code includes an interactive platform utilizing `ipympl` `ipywidgets` packages for preprocessing a TEM image.
 
 This code is tested using `python=3.13`.
 
@@ -12,7 +12,7 @@ Required packages: `numpy` `scipy` `matplotlib` `scikit-image` `tensorflow` `ipy
 
 ## Model
 
-To fit atomic intensities, this code uses double-Gaussian model, consitutiting one isotropic Gaussian function and the other anisotropic Gaussian function.
+To fit atomic intensities, this code uses a double-Gaussian model consisting of one isotropic Gaussian function and one anisotropic Gaussian function.
 
 $$
 I_{\mathrm{atom}} =
@@ -35,7 +35,7 @@ y' &= -x\sin\theta + y\cos\theta.
 \end{aligned}
 $$
 
-The Gaussian widths are asymmetric for the anistropic Gaussian function, as follows.
+The Gaussian widths are asymmetric for the anisotropic Gaussian function, as follows.
 
 $$
 \sigma_x =
@@ -53,13 +53,13 @@ $$
 
 Consequntly, there are 10 fitting parameters $(x_0, y_0, A_{\mathrm{iso}}, A_{\mathrm{aiso}}, \sigma_{\mathrm{iso}}, \sigma_{x+}, \sigma_{x-}, \sigma_{y+}, \sigma_{y-}, \theta)$ for each atom.
 
-The isotropic Gaussian function stands for fitting a peak profile of an atom and the anisotropic Gaussian function stands for complementing it by generating intensities for distroted shapes, additional background signals between atoms, ect., which often appear in TEM images.
+The isotropic Gaussian function stands for fitting a peak profile of an atom, and the anisotropic Gaussian function stands for complementing it by generating intensities for distorted shapes, additional background signals between atoms, etc., which often appear in TEM images.
 
 ## Workflow
 
 The workflow of this code is following.
 
-(1) Preprocessing TEM image with interactive widgets (intensity modulation, rotation, clip) <br>
+(1) Preprocessing the TEM image with interactive widgets (intensity modulation, rotation, clip) <br>
 (2) Optimizing lattice constants and defining the unit cell window <br>
 (3) Optimizing atomic positions in the unit cell and the Gaussian parameters <br>
 (4) Optimizing atomic positions in the image and the Gaussian parameters <br>
@@ -105,7 +105,7 @@ For `x_factor` and `y_factor`, they could be projection factors of the TEM image
 
 <img width="520" height="477" alt="image" src="https://github.com/user-attachments/assets/f06741e4-8c7f-489a-9d49-8a1c6effe2b7" />
 
-Therefore, the code has lattices, which are the coordinates of the upper-left corners of the grid cells. And the lattices can also be defined by (row, col) indices. The output of this cell also displays how similar the images in each grid cell are. First, it displays the average intensities across all grid cells.
+Therefore, the code has lattices, which are the coordinates of the upper-left corners of the grid cells. The lattices can also be defined by (row, col) indices. The output of this cell also displays how similar the images in each grid cell are. First, it displays the average intensities across all grid cells.
 
 <img width="179" height="500" alt="image" src="https://github.com/user-attachments/assets/874bc77b-5f43-41cb-85db-f7abaaf4c867" />
 
