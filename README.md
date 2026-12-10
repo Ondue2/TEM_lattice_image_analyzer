@@ -207,10 +207,29 @@ Tightly crop the TEM image based on the atomic positions.
 
 ### Cell17: Free atom optimization
 
-As in **Cell12: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell12: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell11: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
+As in **Cell12: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell12: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell12: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
 
-To restart the optimization, run the previous cell, then this cell. To start from previously optimized parameters, run the following cell and this cell consecutively.
+To restart the optimization, run the previous cell, then this cell. To start from previously optimized parameters, run the following cell, then this cell.
 
+### Cell18: Free atom optimization results-cp
+
+This cell prints markers on the optimized positions in the TEM image and compares the TEM image with the simulated image.
+
+<img width="619" height="513" alt="image" src="https://github.com/user-attachments/assets/8774cfab-a477-4722-b0b2-4e18807c60de" />
+<img width="935" height="462" alt="image" src="https://github.com/user-attachments/assets/55bf2efa-dd38-438d-b976-76ab26fda473" />
+
+### Cell19 Cut boundaries
+
+**Variables**
+
+`cut_col`: Number of columns to be cut. The columns will be cut symmetrically from the left and right.
+`cut_row`: Number of rows to be cut. Rows will be cut symmetrically from the top and bottom.
+`marker_size`: Marker size for atomic positions
+
+Since image boundaries are usually not well optimized, we need to crop them. This cell cuts the image boundary and the corresponding optimized parameters. It prints out the same output as in **Cell18: Free atom optimization results-cp**, but with the cut boundaries.
+
+<img width="480" height="479" alt="image" src="https://github.com/user-attachments/assets/7ad97d12-e9f8-4797-a418-187447f59e91" />
+<img width="863" height="491" alt="image" src="https://github.com/user-attachments/assets/73c5ced8-e79c-4d85-987f-1fde12ce0fc3" />
 
 ## Acknowlege
 
