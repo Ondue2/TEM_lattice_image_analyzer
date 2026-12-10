@@ -144,7 +144,7 @@ Given the pad sizes, pads will be generated based on the atomic coordinates chos
 **Variables**
 
 `pad_size`: This pad size is for the pad where the Gaussian intensity is generated. The pad center pixel would be the peak pixel found in **Cell10: Correct atomic positions with peak finder-cp**.
-`Overall_peak_intensity`: Overall intensity of atomic peak. **Cell8: Unit cell investigator-cp** will help determine this value.
+`Overall_peak_intensity`: Overall intensity of the atomic peak. **Cell8: Unit cell investigator-cp** will help determine this value.
 `Overall_Gaussian_width`: Overall Gaussian width (atomic diameter) fed as an initial value. **Cell8: Unit cell investigator-cp** will help determine this value.
 
 ### Cell12: Unit cell optimization
@@ -171,7 +171,7 @@ This cell outputs the loss vs. iteration curve.
 
 The loss typically converges to the order of 1e-2.
 
-To restart the optimization, run the previous cell, then this cell. To start from previously optimized parameters, run the following cell and this cell consecutively.
+To restart the optimization, run the previous cell, then this cell. To start from previously optimized parameters, run the following cell, then this cell.
 
 ### Cell13: Unit cell optimization result-cp
 
@@ -189,27 +189,27 @@ This cell compares the TEM image with the simulated image for the unit cell.
 
 This cell outputs tabulated optimized parameters:
 
-<img width="677" height="542" alt="image" src="https://github.com/user-attachments/assets/bc675d37-cc50-4b36-b913-175c94baa02a" />
+<img width="540" height="634" alt="image" src="https://github.com/user-attachments/assets/e960e8e6-7f67-4191-a430-b6132c45cfc3" />
 
-### Cell13: Generate positions-cp
+### Cell14: Generate positions-cp
 
 This cell generates atomic positions for the TEM image. It replicates the atomic positions in the unit cell optimized in **Cell11: Unit cell optimization** into every grid cell, as follows.
 
-<img width="503" height="469" alt="image" src="https://github.com/user-attachments/assets/f6a2cbee-0565-48cb-884c-a803226d115d" />
+<img width="555" height="425" alt="image" src="https://github.com/user-attachments/assets/d758a48d-cd21-4f74-a75b-a1a534b1ac0c" />
 
-### Cell14: Correct positions with peak finder-cp
+### Cell15: Correct positions with peak finder-cp
 
-As in **Cell9: Correct atomic positions with peak finder-cp**, you will input pad sizes, threshold, and marker size, and the peak finder will find the peaks near the atomic coordinates generated in **Cell13: Generate positions-cp**. If the system is disordered, the atomic positions of individual unit cells might differ significantly from those optimized in **Cell12: Unit cell optimization result-cp** using the averaged unit cell intensity, leading to incorrect picking of atomic positions by the peak finder even with the best pad size. In this case, you can use pad size = 0 and intentionally make "none count" for all atoms for the problematic atom types to preserve the atomic positions generated in **Cell13: Generate positions-cp**.
+As in **Cell10: Correct atomic positions with peak finder-cp**, you will input pad sizes, threshold, and marker size, and the peak finder will find the peaks near the atomic coordinates generated in **Cell14: Generate positions-cp**. For each atom type, the number of cases where the peak finder could not find a peak or the distance between the peak position and the original coordinates is larger than the `Threshold` will be printed out. 
 
-### Cell15: Preset for free atom optimization-cp
+### Cell16: Preset for free atom optimization-cp
 
 Tightly crop the TEM image based on the atomic positions. 
 
-### Cell16: Free atom optimization
+### Cell17: Free atom optimization
 
-As in **Cell11: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell11: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell11: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
+As in **Cell12: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell12: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell11: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
 
-If you want to restart the optimization, please run the previous cell, then this cell. If you want to start from previously optimized parameters, please run the following cell and this cell consecutively.
+To restart the optimization, run the previous cell, then this cell. To start from previously optimized parameters, run the following cell and this cell consecutively.
 
 
 ## Acknowlege
