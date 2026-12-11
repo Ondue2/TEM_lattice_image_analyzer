@@ -121,7 +121,7 @@ In this cell, you can investigate line profiles of the unit cell image by adjust
 
 `atom_name_list`: You should put the names of the atoms in the unit cell. I recommend assigning one atom in the unit cell to one name, but you can assign multiple atoms to one name. <br>
 
-For each name, you are prompted to click a peak or center position of atomic intensities in the unit cell image, as follows.
+For each name, you are prompted to click a peak or center position of atomic intensities in the unit cell image, as follows. If two atoms are close, locate their center positions a little bit away from the apparent center position in a way that the two centers are more separated. 
 
 <img width="490" height="759" alt="image" src="https://github.com/user-attachments/assets/0928114a-12c7-42f5-a4a7-bdecea249f95" />
 
@@ -135,9 +135,9 @@ In the upper left corner, the atom label shows which atom you should pick. You c
 
 Pad and pad size are used multiple times in this code. Pad is defined with a center pixel and pad size. Pad size is an integer and defines a square surrounding area from the center pixel, as shown above. This cell uses pad to find peaks within the areas defined by pad. First, you are prompted to input pad sizes for each atom, as follows.
 
-<img width="528" height="707" alt="image" src="https://github.com/user-attachments/assets/261fe1de-4e32-4229-820a-cc94ecdd8e93" />
+<img width="522" height="677" alt="image" src="https://github.com/user-attachments/assets/a73dceb7-3d5b-4d75-a08e-468b6b19ff9b" />
 
-Given the pad sizes, pads will be generated based on the atomic coordinates chosen in **Cell9: Select positions in unitcell-cp**. If you click the `Find peak` button, the peak finder will find the peaks, and the peak positions will be plotted in the output unit cell image. If the peak of some atom cannot be found, the message will be printed out. In this case, you can try increasing the pad size for that atom. However, if you increase the pad size too much and the atomic intensity is weak, maybe the peak finder will pick a peak from another atom. You can identify this situation using `Threshold`. If the distance between the peak position and the original atomic coordinate is larger than `Threshold`, the message will be printed out. If the peak finder cannot find the peak properly, you can choose not to analyze that atom, or you can leave it; then the original atomic coordinates chosen in **Cell9: Select positions in unitcell-cp** will be used. Hit the `Save` button to save the coordinates so they can be used in the following cells.
+Given the pad sizes, pads will be generated based on the atomic coordinates chosen in **Cell9: Select positions in unitcell-cp**. If you click the `Find peak` button, the local maxima will be found within the pads. If some local maxima are found on the pad boundaries, a corresponding message will be printed out, and the original positions will be retained. 
 
 ### Cell11: Set initial parameters for unit cell optimization-cp
 
