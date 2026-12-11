@@ -199,13 +199,13 @@ This cell generates atomic positions for the TEM image. It replicates the atomic
 
 ### Cell15: Correct positions with peak finder-cp
 
-As in **Cell10: Correct atomic positions with peak finder-cp**, you will input pad sizes and marker size, and the peak finder will find the peaks near the atomic coordinates generated in **Cell14: Generate positions-cp**. For each atom type, the number of cases where the peak is found on the boundaries will be printed out, and the update will be rejected (original position retained). 
+As in **Cell10: Correct atomic positions with peak finder-cp**, you will input pad sizes and marker size, and the peak finder will find the peaks near the atomic coordinates generated in **Cell14: Generate positions-cp**. For each atom type, the number of cases where the peak is found on the boundaries will be printed out, and the update will be rejected (original position retained). You can also conduct Gaussian smoothing in this cell. Click the `save` button to save the atomic positions and smoothed image.
 
 ### Cell16: Correct positions manually-cp-optional
 
 <img width="555" height="480" alt="image" src="https://github.com/user-attachments/assets/9630ce21-f45a-4189-ab7e-83ba2999b6f3" />
 
-In this cell, you can investigate the cases where the peak finding in **Cell15: Correct positions with peak finder-cp** was unsuccessful and manually pick the most plausible peaks. You can choose `pad_size` for the window size you look into. This is an optional cell. If all peaks are found in the previous cell, you can skip it.
+In this cell, you can investigate the cases where the peak finding in **Cell15: Correct positions with peak finder-cp** was unsuccessful and manually pick the most plausible peaks. You can choose `pad_size` for the window size you look into. After locating the plausible peak position by clicking on the image, hit the `update` button to save the corrected position. Click the `save` button to save the atomic positions and smoothed image. This is an optional cell. If all peaks are found in the previous cell, you can skip it.
 
 ### Cell17: Preset for free atom optimization-cp
 
