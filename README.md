@@ -237,6 +237,17 @@ Since image boundaries are usually not well optimized, we need to crop them. Thi
 <img width="395" height="389" alt="image" src="https://github.com/user-attachments/assets/7c64a317-16af-4b59-970a-efbafb6b88c0" />
 <img width="702" height="407" alt="image" src="https://github.com/user-attachments/assets/557d1095-5ca2-46a6-ab6e-35678d377804" />
 
+### Data access
+
+You can conveniently access the optimized parameters using the uploaded notebook `Data_Analysis_v1.ipynb`. In the first cell, enter the sample name and run it; it will then remind you of the unit cell, atoms, TEM image, and other useful information.
+
+<img width="692" height="553" alt="image" src="https://github.com/user-attachments/assets/b33a8763-578e-41dd-bd0f-9a9397511df8" />
+
+The following cell explains the variables.
+
+<img width="1455" height="386" alt="image" src="https://github.com/user-attachments/assets/98d66d80-a008-4e97-9339-e04cddc2edd8" />
+
+Remarkably, you can easily sort out the data based on the rows and columns using `pos_sorted' and 'params_sorted`.
 
 ## Acknowlege
 
