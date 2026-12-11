@@ -123,7 +123,7 @@ In this cell, you can investigate line profiles of the unit cell image by adjust
 
 For each name, you are prompted to click a peak or center position of atomic intensities in the unit cell image, as follows. If two atoms are close, locate their center positions a little bit away from the apparent center position in a way that the two centers are more separated. 
 
-<img width="490" height="759" alt="image" src="https://github.com/user-attachments/assets/0928114a-12c7-42f5-a4a7-bdecea249f95" />
+<img width="413" height="631" alt="image" src="https://github.com/user-attachments/assets/c682e77f-be92-4ea4-a45f-4bdd1774267d" />
 
 In the upper left corner, the atom label shows which atom you should pick. You can use the `Undo` button to undo your click. Click the `Save` button to save the coordinates so they can be used in the following cells.
 
