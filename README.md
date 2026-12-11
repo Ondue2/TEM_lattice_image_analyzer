@@ -199,26 +199,32 @@ This cell generates atomic positions for the TEM image. It replicates the atomic
 
 ### Cell15: Correct positions with peak finder-cp
 
-As in **Cell10: Correct atomic positions with peak finder-cp**, you will input pad sizes, threshold, and marker size, and the peak finder will find the peaks near the atomic coordinates generated in **Cell14: Generate positions-cp**. For each atom type, the number of cases where the peak finder could not find a peak or the distance between the peak position and the original coordinates is larger than the `Threshold` will be printed out. 
+As in **Cell10: Correct atomic positions with peak finder-cp**, you will input pad sizes and marker size, and the peak finder will find the peaks near the atomic coordinates generated in **Cell14: Generate positions-cp**. For each atom type, the number of cases where the peak is found on the boundaries will be printed out, and the update will be rejected (original position retained). 
 
-### Cell16: Preset for free atom optimization-cp
+### Cell16: Correct positions manually-cp-optional
+
+<img width="555" height="480" alt="image" src="https://github.com/user-attachments/assets/9630ce21-f45a-4189-ab7e-83ba2999b6f3" />
+
+In this cell, you can investigate the cases where the peak finding in **Cell15: Correct positions with peak finder-cp** was unsuccessful and manually pick the most plausible peaks. This is an optional cell. If all peaks are found in the previous cell, you can skip it.
+
+### Cell17: Preset for free atom optimization-cp
 
 Tightly crop the TEM image based on the atomic positions. 
 
-### Cell17: Free atom optimization
+### Cell18: Free atom optimization
 
 As in **Cell12: Unit cell optimization**, this cell runs gradient descent, but on all atoms in the analysis window. The **variables** have the same meaning as in **Cell12: Unit cell optimization**. Generally, it takes much longer to get satisfactory convergence than **Cell12: Unit cell optimization**. It might take an hour to overnight, depending on the number of atoms to be analyzed, image quality, and the performance of the computing system.
 
 To restart the optimization, run the previous cell, then this cell. To start from previously optimized parameters, run the following cell, then this cell.
 
-### Cell18: Free atom optimization results-cp
+### Cell19: Free atom optimization results-cp
 
 This cell prints markers on the optimized positions in the TEM image and compares the TEM image with the simulated image.
 
-<img width="619" height="513" alt="image" src="https://github.com/user-attachments/assets/8774cfab-a477-4722-b0b2-4e18807c60de" />
-<img width="935" height="462" alt="image" src="https://github.com/user-attachments/assets/55bf2efa-dd38-438d-b976-76ab26fda473" />
+<img width="513" height="418" alt="image" src="https://github.com/user-attachments/assets/7027e429-2bce-4d6c-9a27-884ded03320d" />
+<img width="744" height="371" alt="image" src="https://github.com/user-attachments/assets/754f17b1-6832-4c4f-8305-82706c534da3" />
 
-### Cell19 Cut boundaries
+### Cell20 Cut boundaries
 
 **Variables**
 
@@ -228,8 +234,9 @@ This cell prints markers on the optimized positions in the TEM image and compare
 
 Since image boundaries are usually not well optimized, we need to crop them. This cell cuts the image boundary and the corresponding optimized parameters. It prints out the same output as in **Cell18: Free atom optimization results-cp**, but with the cut boundaries.
 
-<img width="480" height="479" alt="image" src="https://github.com/user-attachments/assets/7ad97d12-e9f8-4797-a418-187447f59e91" />
-<img width="863" height="491" alt="image" src="https://github.com/user-attachments/assets/73c5ced8-e79c-4d85-987f-1fde12ce0fc3" />
+<img width="395" height="389" alt="image" src="https://github.com/user-attachments/assets/7c64a317-16af-4b59-970a-efbafb6b88c0" />
+<img width="702" height="407" alt="image" src="https://github.com/user-attachments/assets/557d1095-5ca2-46a6-ab6e-35678d377804" />
+
 
 ## Acknowlege
 
